@@ -259,6 +259,25 @@ public struct SettingsView: View {
                 }
             }
 
+            Section("Tıklama ve Tarayıcı") {
+                Toggle("Hisseye tıklayınca Chrome'da aç", isOn: $settings.openStockOnClick)
+
+                if settings.openStockOnClick {
+                    Picker("Açılacak Site", selection: $settings.quoteWebSite) {
+                        ForEach(QuoteWebSite.allCases) { site in
+                            Text(site.title).tag(site)
+                        }
+                    }
+                    Text("Fare bandın üzerindeyken kaydırma otomatik duraklar; hisseye veya NDX 100 rozetine tıklayınca Google Chrome'da açılır. Chrome yüklü değilse varsayılan tarayıcı kullanılır.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Text("Tıklama geçirme modu aktif: bandın üzerindeki tıklamalar arkadaki pencerelere geçer.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+
             Section("Sıralama ve Endeks") {
                 Picker("Hisse Sırası", selection: $settings.sortOrder) {
                     ForEach(TickerSortOrder.allCases) { order in

@@ -59,6 +59,53 @@ public struct VisualEffectBackground: NSViewRepresentable {
     }
 }
 
+private final class ClickableHostingView<Content: View>: NSHostingView<Content> {
+    var onHoverChanged: ((Bool) -> Void)?
+    var shouldUsePointingHand: (() -> Bool)?
+    private var hoverTrackingArea: NSTrackingArea?
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    override func updateTrackingAreas() {
+        if let hoverTrackingArea {
+            removeTrackingArea(hoverTrackingArea)
+        }
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .cursorUpdate, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(area)
+        hoverTrackingArea = area
+        super.updateTrackingAreas()
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        onHoverChanged?(true)
+        if shouldUsePointingHand?() == true {
+            NSCursor.pointingHand.set()
+        }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        onHoverChanged?(false)
+        NSCursor.arrow.set()
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if shouldUsePointingHand?() == true {
+            NSCursor.pointingHand.set()
+        } else {
+            NSCursor.arrow.set()
+        }
+    }
+}
+
 @MainActor
 public final class TickerPanelController: NSObject, NSWindowDelegate {
     private let settings: AppSettings
@@ -88,9 +135,20 @@ public final class TickerPanelController: NSObject, NSWindowDelegate {
             newPanel.delegate = self
 
             let rootView = TickerStripView(viewModel: viewModel, settings: settings)
-            let hostingView = NSHostingView(rootView: rootView)
+            let hostingView = ClickableHostingView(rootView: rootView)
             hostingView.autoresizingMask = [.width, .height]
             hostingView.frame = NSRect(origin: .zero, size: initialFrame.size)
+            hostingView.onHoverChanged = { [weak self] hovering in
+                Task { @MainActor [weak self] in
+                    self?.settings.isPointerOverStrip = hovering
+                }
+            }
+            hostingView.shouldUsePointingHand = { [weak self] in
+                guard let self else { return false }
+                return MainActor.assumeIsolated {
+                    self.settings.openStockOnClick && !self.settings.isEditingPosition
+                }
+            }
 
             newPanel.contentView = hostingView
             self.panel = newPanel
@@ -156,6 +214,13 @@ public final class TickerPanelController: NSObject, NSWindowDelegate {
             }
             .store(in: &cancellables)
 
+        settings.$openStockOnClick
+            .dropFirst()
+            .sink { [weak self] _ in
+                self?.updateMouseInteractionMode()
+            }
+            .store(in: &cancellables)
+
         screenObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
@@ -170,8 +235,12 @@ public final class TickerPanelController: NSObject, NSWindowDelegate {
     private func updateMouseInteractionMode() {
         guard let panel else { return }
         let editing = settings.isEditingPosition
-        panel.ignoresMouseEvents = !editing
+        let interactive = editing || settings.openStockOnClick
+        panel.ignoresMouseEvents = !interactive
         panel.isMovableByWindowBackground = editing
+        if !settings.openStockOnClick || editing {
+            settings.isPointerOverStrip = false
+        }
     }
 
     private func updateFrame() {

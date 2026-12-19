@@ -171,6 +171,68 @@ public enum TickerSortOrder: String, CaseIterable, Codable, Identifiable, Sendab
     }
 }
 
+public enum QuoteWebSite: String, CaseIterable, Codable, Identifiable, Sendable {
+    case yahooFinance
+    case googleFinance
+    case tradingView
+    case finviz
+    case bloomberg
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .yahooFinance:
+            return "Yahoo Finance"
+        case .googleFinance:
+            return "Google Finance"
+        case .tradingView:
+            return "TradingView (Grafik)"
+        case .finviz:
+            return "Finviz"
+        case .bloomberg:
+            return "Bloomberg"
+        }
+    }
+
+    public func url(for symbol: String) -> URL? {
+        let raw = symbol.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return nil }
+        let normalized = (self == .yahooFinance) ? raw.replacingOccurrences(of: ".", with: "-") : raw
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".-"))
+        guard let encoded = normalized.addingPercentEncoding(withAllowedCharacters: allowed) else {
+            return nil
+        }
+        switch self {
+        case .yahooFinance:
+            return URL(string: "https://finance.yahoo.com/quote/\(encoded)")
+        case .googleFinance:
+            return URL(string: "https://www.google.com/finance/quote/\(encoded):NASDAQ")
+        case .tradingView:
+            return URL(string: "https://www.tradingview.com/chart/?symbol=\(encoded)")
+        case .finviz:
+            return URL(string: "https://finviz.com/quote.ashx?t=\(encoded)")
+        case .bloomberg:
+            return URL(string: "https://www.bloomberg.com/quote/\(encoded):US")
+        }
+    }
+
+    public var indexURL: URL? {
+        switch self {
+        case .yahooFinance:
+            return URL(string: "https://finance.yahoo.com/quote/%5ENDX")
+        case .googleFinance:
+            return URL(string: "https://www.google.com/finance/quote/NDX:INDEXNASDAQ")
+        case .tradingView:
+            return URL(string: "https://www.tradingview.com/chart/?symbol=NASDAQ:NDX")
+        case .finviz:
+            return URL(string: "https://finviz.com/quote.ashx?t=QQQ")
+        case .bloomberg:
+            return URL(string: "https://www.bloomberg.com/quote/NDX:IND")
+        }
+    }
+}
+
 public enum QuoteSource: Sendable, Equatable {
     case webSocket
     case rest

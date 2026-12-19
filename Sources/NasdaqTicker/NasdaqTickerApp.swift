@@ -211,6 +211,7 @@ struct NasdaqTickerApp: App {
             }
 
             Toggle("Konumu Düzenle", isOn: $settings.isEditingPosition)
+            Toggle("Hisseye Tıklayınca Chrome'da Aç", isOn: $settings.openStockOnClick)
 
             Menu("Konum") {
                 Button("Ekranın Üstü") {

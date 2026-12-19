@@ -4,7 +4,8 @@ macOS (13+) masaüstünün üstünde veya altında sürekli kayan, **Finnhub** �
 
 ## Özellikler
 
-- **Her Zaman Üstte & Tıklama Geçirir (`NSPanel`):** Tüm Space'lerin ve tam ekran uygulamaların üstünde durur (`ignoresMouseEvents = true`). Menü çubuğundan **"Konumu Düzenle"** açılarak sürüklenip bırakılabilir.
+- **Her Zaman Üstte & Tıklama Geçirir (`NSPanel`):** Tüm Space'lerin ve tam ekran uygulamaların üstünde durur. Varsayılan olarak bir hisseye veya `NDX 100` rozetine tıklayınca Google Chrome'da açılır; menü çubuğundan veya Ayarlar'dan kapatıldığında tıklama geçirme (`ignoresMouseEvents = true`) moduna döner. Menüden **"Konumu Düzenle"** açılarak sürüklenip bırakılabilir.
+- **Tıklayınca Chrome'da Açma & Üzerinde Duraklatma:** Fare bandın üzerindeyken kaydırma otomatik duraklar; tıklanan hisse (veya `NDX 100` endeksi) Google Chrome'da açılır (Chrome yüklü değilse varsayılan tarayıcı kullanılır). Site seçimi Ayarlar'dan yapılabilir (Yahoo Finance varsayılan; Google Finance, TradingView, Finviz, Bloomberg).
 - **Bloomberg Esinli Görünüm & Pürüzsüz Kaydırma:** Koyu obsidyen zemin, kehribar `NDX 100` başlık bloğu, üst/alt yayın çizgileri, `TimelineView` + `SF Mono` yazı tipiyle akıcı yatay kaydırma, fiyat değişiminde kısa yeşil/kırmızı yanıp sönme (flash) efekti ve kenarlarda yumuşak geçiş maskesi.
 - **Nasdaq Endeks Simgesi:** Finder ve uygulama paketi için Nasdaq şerit sembollü özel uygulama ikonu (`AppIcon.icns`) ile açık/koyu temaya uyumlu özel menü çubuğu simgesi.
 - **Finnhub Ücretsiz Planına Uygun Hibrit Veri:**
@@ -74,9 +75,9 @@ open /Applications/NasdaqTicker.app
 
 ## Ayarlar ve Hisse Listesi
 
-- **Menü Çubuğu Simgesi:** Duraklat/Devam Et, Konumu Düzenle, Üst/Alt konum seçimi, Ayarlar ve Çıkış işlemlerine buradan ulaşabilirsiniz.
+- **Menü Çubuğu Simgesi:** Duraklat/Devam Et, Konumu Düzenle, Hisseye Tıklayınca Chrome'da Aç, Üst/Alt konum seçimi, Ayarlar ve Çıkış işlemlerine buradan ulaşabilirsiniz.
 - **Ayarlar → Genel:** Finnhub API anahtarı kaydetme, test etme, Keychain'den silme, girişte başlatma ve canlı bağlantı/kota özeti.
-- **Ayarlar → Görünüm:** Konum (Üst / Alt / Özel), monitör seçimi, kaydırma hızı (px/sn), bant yüksekliği, arka plan opaklığı, yazı boyutu, sıralama (endeks ağırlığı, alfabetik, en çok yükselen/düşen) ve bandın başında `QQQ` ETF'si gösterimi.
+- **Ayarlar → Görünüm:** Konum (Üst / Alt / Özel), monitör seçimi, kaydırma hızı (px/sn), bant yüksekliği, arka plan opaklığı, yazı boyutu, tıklayınca Chrome'da açma ve açılacak site (Yahoo Finance, Google Finance, TradingView, Finviz, Bloomberg), sıralama (endeks ağırlığı, alfabetik, en çok yükselen/düşen) ve bandın başında `QQQ` ETF'si gösterimi.
 - **Ayarlar → Hisseler:** Sembol ekleme/çıkarma ve hangi sembollerin `WS` (ilk 50) hangilerinin `REST` üzerinden güncellendiğini görme.
 
 ### JSON Dosyasını Elle Düzenleme
@@ -101,3 +102,4 @@ Bu JSON dosyasını doğrudan düzenleyip **Ayarlar → Hisseler → JSON'dan Ye
 6. **Hız Limiti Güvenlik Payı:** Finnhub ücretsiz planının 60 istek/dk ve 30 istek/sn sınırına yaklaşmamak için `RateLimiter` aktörü tavanı 55 istek/dk ve 5 istek/sn olarak sınırlar; HTTP 429 gelirse sembol atlanmaz, 60 sn beklenip aynı sembol yeniden denenir ve tavan dinamik olarak düşürülür.
 7. **NASDAQ-100 Bileşen Listesi (Aralık 2026):** Varsayılan `nasdaq100.json` listesi 18 Aralık 2026 itibarıyla güncel endeks ağırlık sırasına göre (101 sembol, `GOOGL` ve `GOOG` ayrı) hazırlanmıştır.
 8. **Bloomberg Esinli Tema ve Uygulama İkonu Üretimi:** Bloomberg terminal estetiği (koyu obsidyen zemin, kehribar `NDX 100` bloğu, keskin durum ve değişim rozetleri, üst/alt yayın çizgileri) uygulanırken `SEMBOL  fiyat  ▲ +1.23%` formatı ve `AÇIK`/`KAPALI` etiketleri korundu. Depoyu hafif ve Apple araçlarıyla uyumlu tutmak için `Resources/AppIcon.png` (1024×1024 RGBA) depoda tutulur; `AppIcon.icns` dosyası derleme sırasında `build_app.sh` tarafından macOS yerleşik `sips` ve `iconutil` araçlarıyla üretilir.
+9. **Tıklayınca Chrome'da Açma Varsayılanları:** Kullanıcının talebi üzerine `openStockOnClick` varsayılan olarak açık (`true`) başlar; böylece güncellemenin hemen ardından tıklama çalışır (istendiğinde menü çubuğundan veya Ayarlar'dan kapatılıp tıklama geçirme moduna dönülebilir). Kayan hissede yanlış tıklamayı önlemek için fare bandın üzerindeyken kaydırma otomatik duraklar (`NSTrackingArea` `.activeAlways`). Varsayılan site olarak ödeme duvarı olmayan ve ETF/tüm sembollerde çalışan **Yahoo Finance** seçildi (`BRK.B` gibi semboller `BRK-B`'ye çevrilir); Chrome (`com.google.Chrome`, Beta, Canary) bulunamazsa veya açılamazsa varsayılan tarayıcıya düşülür.

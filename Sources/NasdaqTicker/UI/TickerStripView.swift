@@ -78,6 +78,15 @@ public struct TickerStripView: View {
         self.settings = settings
     }
 
+    private var isEffectivelyPaused: Bool {
+        settings.isScrollPaused
+            || (settings.openStockOnClick && !settings.isEditingPosition && settings.isPointerOverStrip)
+    }
+
+    private var areItemsClickable: Bool {
+        settings.openStockOnClick && !settings.isEditingPosition
+    }
+
     public var body: some View {
         ZStack {
             VisualEffectBackground(material: .hudWindow, blendingMode: .behindWindow, state: .active)
@@ -97,15 +106,19 @@ public struct TickerStripView: View {
                     bannerError: viewModel.bannerError,
                     isEditingPosition: settings.isEditingPosition,
                     fontSize: settings.fontSize,
-                    backgroundOpacity: settings.backgroundOpacity
+                    backgroundOpacity: settings.backgroundOpacity,
+                    isClickable: areItemsClickable,
+                    onSelectIndex: {
+                        QuoteWebOpener.openIndex(site: settings.quoteWebSite)
+                    }
                 )
 
                 GeometryReader { geo in
-                    TimelineView(.animation(paused: settings.isScrollPaused)) { context in
+                    TimelineView(.animation(paused: isEffectivelyPaused)) { context in
                         let currentOffset = clock.currentOffset(
                             at: context.date,
                             speed: settings.scrollSpeed,
-                            paused: settings.isScrollPaused,
+                            paused: isEffectivelyPaused,
                             cycleWidth: cycleWidth
                         )
                         let repeatCount = cycleWidth > 1
@@ -179,7 +192,7 @@ public struct TickerStripView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: CGFloat(settings.barHeight))
-        .onChange(of: settings.isScrollPaused) { _ in
+        .onChange(of: isEffectivelyPaused) { _ in
             clock.resetTimestamp()
         }
     }
@@ -190,7 +203,11 @@ public struct TickerStripView: View {
                 TickerItemView(
                     quote: quote,
                     fontSize: settings.fontSize,
-                    isQQQ: settings.showQQQ && quote.symbol == DefaultNasdaq100.qqq.symbol
+                    isQQQ: settings.showQQQ && quote.symbol == DefaultNasdaq100.qqq.symbol,
+                    isClickable: areItemsClickable,
+                    onSelect: {
+                        QuoteWebOpener.open(symbol: quote.symbol, site: settings.quoteWebSite)
+                    }
                 )
             }
         }
@@ -204,6 +221,8 @@ private struct LeadingStatusArea: View {
     let isEditingPosition: Bool
     let fontSize: Double
     let backgroundOpacity: Double
+    let isClickable: Bool
+    let onSelectIndex: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
@@ -214,6 +233,12 @@ private struct LeadingStatusArea: View {
                 .padding(.horizontal, 9)
                 .frame(maxHeight: .infinity)
                 .background(BloombergPalette.amber)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if isClickable {
+                        onSelectIndex()
+                    }
+                }
 
             HStack(spacing: 7) {
                 Circle()
@@ -279,9 +304,13 @@ private struct TickerItemView: View {
     let quote: StockQuote
     let fontSize: Double
     let isQQQ: Bool
+    let isClickable: Bool
+    let onSelect: () -> Void
 
     @State private var flashOpacity: Double = 0.0
     @State private var flashColor: Color = .clear
+    @State private var isHovered: Bool = false
+    @State private var tapFlashOpacity: Double = 0.0
 
     var body: some View {
         HStack(spacing: 0) {
@@ -308,9 +337,27 @@ private struct TickerItemView: View {
             .padding(.vertical, 2)
             .frame(maxHeight: .infinity)
             .background(
-                Rectangle()
-                    .fill(flashColor.opacity(flashOpacity))
+                ZStack {
+                    Rectangle()
+                        .fill(flashColor.opacity(flashOpacity))
+                    Rectangle()
+                        .fill(BloombergPalette.amber.opacity(isHovered && isClickable ? 0.12 : 0.0))
+                    Rectangle()
+                        .fill(Color.white.opacity(tapFlashOpacity))
+                }
             )
+            .contentShape(Rectangle())
+            .onHover { hovering in
+                isHovered = hovering
+            }
+            .onTapGesture {
+                guard isClickable else { return }
+                tapFlashOpacity = 0.28
+                withAnimation(.easeOut(duration: 0.35)) {
+                    tapFlashOpacity = 0.0
+                }
+                onSelect()
+            }
 
             Rectangle()
                 .fill(BloombergPalette.hairline)

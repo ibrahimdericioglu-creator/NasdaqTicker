@@ -20,6 +20,8 @@ public final class AppSettings: ObservableObject {
         static let sortOrder = "nasdaqTicker.sortOrder"
         static let showQQQ = "nasdaqTicker.showQQQ"
         static let isScrollPaused = "nasdaqTicker.isScrollPaused"
+        static let openStockOnClick = "nasdaqTicker.openStockOnClick"
+        static let quoteWebSite = "nasdaqTicker.quoteWebSite"
     }
 
     private let defaults: UserDefaults
@@ -98,7 +100,16 @@ public final class AppSettings: ObservableObject {
         didSet { defaults.set(isScrollPaused, forKey: Keys.isScrollPaused) }
     }
 
+    @Published public var openStockOnClick: Bool {
+        didSet { defaults.set(openStockOnClick, forKey: Keys.openStockOnClick) }
+    }
+
+    @Published public var quoteWebSite: QuoteWebSite {
+        didSet { defaults.set(quoteWebSite.rawValue, forKey: Keys.quoteWebSite) }
+    }
+
     @Published public var isEditingPosition: Bool = false
+    @Published public var isPointerOverStrip: Bool = false
     @Published public var launchAtLogin: Bool
 
     public init(defaults: UserDefaults = .standard) {
@@ -153,6 +164,17 @@ public final class AppSettings: ObservableObject {
         self.isScrollPaused = defaults.object(forKey: Keys.isScrollPaused) != nil
             ? defaults.bool(forKey: Keys.isScrollPaused)
             : false
+
+        self.openStockOnClick = defaults.object(forKey: Keys.openStockOnClick) != nil
+            ? defaults.bool(forKey: Keys.openStockOnClick)
+            : true
+
+        if let rawSite = defaults.string(forKey: Keys.quoteWebSite),
+           let parsedSite = QuoteWebSite(rawValue: rawSite) {
+            self.quoteWebSite = parsedSite
+        } else {
+            self.quoteWebSite = .yahooFinance
+        }
 
         self.launchAtLogin = (SMAppService.mainApp.status == .enabled)
     }
