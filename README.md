@@ -5,7 +5,8 @@ macOS (13+) masaüstünün üstünde veya altında sürekli kayan, **Finnhub** �
 ## Özellikler
 
 - **Her Zaman Üstte & Tıklama Geçirir (`NSPanel`):** Tüm Space'lerin ve tam ekran uygulamaların üstünde durur (`ignoresMouseEvents = true`). Menü çubuğundan **"Konumu Düzenle"** açılarak sürüklenip bırakılabilir.
-- **Pürüzsüz Sonsuz Kaydırma:** `TimelineView` + `SF Mono` yazı tipiyle akıcı yatay kaydırma, fiyat değişiminde kısa yeşil/kırmızı yanıp sönme (flash) efekti.
+- **Bloomberg Esinli Görünüm & Pürüzsüz Kaydırma:** Koyu obsidyen zemin, kehribar `NDX 100` başlık bloğu, üst/alt yayın çizgileri, `TimelineView` + `SF Mono` yazı tipiyle akıcı yatay kaydırma, fiyat değişiminde kısa yeşil/kırmızı yanıp sönme (flash) efekti ve kenarlarda yumuşak geçiş maskesi.
+- **Nasdaq Endeks Simgesi:** Finder ve uygulama paketi için Nasdaq şerit sembollü özel uygulama ikonu (`AppIcon.icns`) ile açık/koyu temaya uyumlu özel menü çubuğu simgesi.
 - **Finnhub Ücretsiz Planına Uygun Hibrit Veri:**
   - En yüksek ağırlıklı **ilk 50 sembol** WebSocket (`wss://ws.finnhub.io`) ile anlık takip edilir.
   - Kalan semboller `RateLimiter` aktörü üzerinden **en fazla 55 istek/dk** (5 istek güvenlik payı) ve **en fazla 5 istek/sn** sınırıyla REST `/api/v1/quote` üzerinden sırayla güncellenir.
@@ -54,7 +55,7 @@ swift build
 open NasdaqTicker.app
 ```
 
-> Not: `./build_app.sh` release derlemesi alır, `NasdaqTicker.app` paketini `Info.plist` (`LSUIElement = YES`, `com.local.nasdaqticker`) ve `nasdaq100.json` ile oluşturur, ardından ad-hoc imzalar (`codesign --force --deep -s -`).
+> Not: `./build_app.sh` release derlemesi alır, `NasdaqTicker.app` paketini `Info.plist` (`LSUIElement = YES`, `com.local.nasdaqticker`, `CFBundleIconFile = AppIcon`) ve `nasdaq100.json` ile oluşturur, `Resources/AppIcon.png` dosyasından macOS yerleşik `sips`/`iconutil` araçlarıyla `AppIcon.icns` üretir ve ardından ad-hoc imzalar (`codesign --force --deep -s -`).
 
 ---
 
@@ -99,3 +100,4 @@ Bu JSON dosyasını doğrudan düzenleyip **Ayarlar → Hisseler → JSON'dan Ye
 5. **REST Kimlik Doğrulama:** REST çağrılarında API anahtarı URL sorgusu yerine `X-Finnhub-Token` HTTP başlığında gönderilir; böylece anahtarın URL/log sızıntısı riski azaltılır. (Finnhub WebSocket API'si ise `wss://ws.finnhub.io?token=...` sorgu parametresini zorunlu kıldığı için yalnızca bağlantı anında kullanılır ve loglanmaz.)
 6. **Hız Limiti Güvenlik Payı:** Finnhub ücretsiz planının 60 istek/dk ve 30 istek/sn sınırına yaklaşmamak için `RateLimiter` aktörü tavanı 55 istek/dk ve 5 istek/sn olarak sınırlar; HTTP 429 gelirse sembol atlanmaz, 60 sn beklenip aynı sembol yeniden denenir ve tavan dinamik olarak düşürülür.
 7. **NASDAQ-100 Bileşen Listesi (Aralık 2026):** Varsayılan `nasdaq100.json` listesi 18 Aralık 2026 itibarıyla güncel endeks ağırlık sırasına göre (101 sembol, `GOOGL` ve `GOOG` ayrı) hazırlanmıştır.
+8. **Bloomberg Esinli Tema ve Uygulama İkonu Üretimi:** Bloomberg terminal estetiği (koyu obsidyen zemin, kehribar `NDX 100` bloğu, keskin durum ve değişim rozetleri, üst/alt yayın çizgileri) uygulanırken `SEMBOL  fiyat  ▲ +1.23%` formatı ve `AÇIK`/`KAPALI` etiketleri korundu. Depoyu hafif ve Apple araçlarıyla uyumlu tutmak için `Resources/AppIcon.png` (1024×1024 RGBA) depoda tutulur; `AppIcon.icns` dosyası derleme sırasında `build_app.sh` tarafından macOS yerleşik `sips` ve `iconutil` araçlarıyla üretilir.

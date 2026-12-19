@@ -74,6 +74,10 @@ final class AppContainer: ObservableObject {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let iconImage = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = iconImage
+        }
         Task { @MainActor in
             AppContainer.shared.start()
         }
@@ -106,6 +110,82 @@ private enum StatusDotImage {
             return true
         }
         img.isTemplate = false
+        return img
+    }
+}
+
+private enum NasdaqMenuBarIcon {
+    static func image() -> NSImage {
+        let size = NSSize(width: 16, height: 16)
+        let img = NSImage(size: size, flipped: false) { _ in
+            NSColor.black.setFill()
+
+            // Left front rising ribbon + rounded top fold
+            let left = NSBezierPath()
+            left.move(to: NSPoint(x: 1.10, y: 1.90))
+            left.line(to: NSPoint(x: 3.65, y: 1.90))
+            left.line(to: NSPoint(x: 5.82, y: 9.00))
+            left.curve(
+                to: NSPoint(x: 6.86, y: 10.28),
+                controlPoint1: NSPoint(x: 6.02, y: 9.66),
+                controlPoint2: NSPoint(x: 6.36, y: 10.12)
+            )
+            left.curve(
+                to: NSPoint(x: 4.98, y: 11.95),
+                controlPoint1: NSPoint(x: 6.56, y: 11.42),
+                controlPoint2: NSPoint(x: 5.84, y: 11.95)
+            )
+            left.curve(
+                to: NSPoint(x: 3.40, y: 9.50),
+                controlPoint1: NSPoint(x: 4.10, y: 11.95),
+                controlPoint2: NSPoint(x: 3.64, y: 11.18)
+            )
+            left.close()
+            left.fill()
+
+            // Center diagonal ribbon fold
+            let center = NSBezierPath()
+            center.move(to: NSPoint(x: 6.32, y: 8.65))
+            center.curve(
+                to: NSPoint(x: 7.38, y: 10.22),
+                controlPoint1: NSPoint(x: 6.64, y: 9.55),
+                controlPoint2: NSPoint(x: 6.96, y: 10.05)
+            )
+            center.line(to: NSPoint(x: 9.68, y: 7.35))
+            center.curve(
+                to: NSPoint(x: 8.62, y: 5.78),
+                controlPoint1: NSPoint(x: 9.36, y: 6.45),
+                controlPoint2: NSPoint(x: 9.04, y: 5.95)
+            )
+            center.close()
+            center.fill()
+
+            // Right front rising ribbon + rounded bottom fold (180° symmetric)
+            let right = NSBezierPath()
+            right.move(to: NSPoint(x: 14.90, y: 14.10))
+            right.line(to: NSPoint(x: 12.35, y: 14.10))
+            right.line(to: NSPoint(x: 10.18, y: 7.00))
+            right.curve(
+                to: NSPoint(x: 9.14, y: 5.72),
+                controlPoint1: NSPoint(x: 9.98, y: 6.34),
+                controlPoint2: NSPoint(x: 9.64, y: 5.88)
+            )
+            right.curve(
+                to: NSPoint(x: 11.02, y: 4.05),
+                controlPoint1: NSPoint(x: 9.44, y: 4.58),
+                controlPoint2: NSPoint(x: 10.16, y: 4.05)
+            )
+            right.curve(
+                to: NSPoint(x: 12.60, y: 6.50),
+                controlPoint1: NSPoint(x: 11.90, y: 4.05),
+                controlPoint2: NSPoint(x: 12.36, y: 4.82)
+            )
+            right.close()
+            right.fill()
+
+            return true
+        }
+        img.isTemplate = true
         return img
     }
 }
@@ -158,7 +238,7 @@ struct NasdaqTickerApp: App {
             .keyboardShortcut("q", modifiers: .command)
         } label: {
             HStack(spacing: 3) {
-                Image(systemName: "chart.line.uptrend.xyaxis")
+                Image(nsImage: NasdaqMenuBarIcon.image())
                 Image(nsImage: StatusDotImage.image(for: viewModel.connectionStatus.tone))
             }
         }

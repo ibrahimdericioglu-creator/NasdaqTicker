@@ -6,6 +6,8 @@
     <string>tr</string>
     <key>CFBundleExecutable</key>
     <string>NasdaqTicker</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>com.local.nasdaqticker</string>
     <key>CFBundleInfoDictionaryVersion</key>
