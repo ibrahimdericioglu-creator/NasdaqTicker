@@ -261,7 +261,7 @@ public final class TickerViewModel: ObservableObject {
         ensurePlaceholdersForActiveSymbols()
         rebuildDisplayedQuotes()
         let symbols = orderedActiveSymbols
-        Task { [provider] in
+        Task { [provider = self.provider] in
             await provider.updateSymbols(symbols)
         }
     }

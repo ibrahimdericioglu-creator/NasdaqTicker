@@ -18,7 +18,8 @@ public final class FinnhubProvider: QuoteProvider, @unchecked Sendable {
         cachedPreviousCloses: [String: Double],
         cachedNYDate: String
     ) -> AsyncStream<ProviderEvent> {
-        AsyncStream { continuation in
+        let coordinator = self.coordinator
+        return AsyncStream { continuation in
             let setupTask = Task {
                 await coordinator.start(
                     apiKey: apiKey,
@@ -30,7 +31,7 @@ public final class FinnhubProvider: QuoteProvider, @unchecked Sendable {
             }
             continuation.onTermination = { _ in
                 setupTask.cancel()
-                Task { [coordinator] in
+                Task {
                     await coordinator.stop()
                 }
             }
